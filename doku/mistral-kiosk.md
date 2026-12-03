@@ -38,10 +38,14 @@ Zurück-Taste im Kiosk geht in der WebView-Historie zurück zum Launcher.
 
 ## v2 (2026-12-03): Token-Auth + Tool-Ausführung auf dem Kali-Laptop
 
-- **Auth**: Alle Endpunkte (GET/POST) verlangen `Authorization: Bearer <kiosk-proxy-token>`.
+- **Auth**: Alle API/POST-Endpunkte verlangen `Authorization: Bearer <kiosk-proxy-token>`.
   Ohne Token → 401. Token liegt als `/volume1/.kiosk-proxy-token` (root, 600, ro-gemountet),
-  im Tresor als `kiosk-proxy-token/otacon` (get-silent). Auf dem Tablet einmalig in der
-  Chat-Seite eingeben (localStorage).
+  im Tresor als `kiosk-proxy-token/otacon` (get-silent). Auf dem Tablet **nicht mehr per
+  Hand** eingeben: Datei `/sdcard/kiosk-token.txt` (per `adb push`), die Kiosk-App liest
+  sie über `JavascriptInterface Kiosk.getToken()` und reicht sie an die Seite weiter.
+  Token-Rotation 2026-12-03 (v2) nach versehentlichem Auftauchen in Session-Logs.
+- **UI-Fixes (2026-12-03)**: `windowSoftInputMode=adjustResize` (Tastatur verdeckt Eingabe
+  nicht mehr), `screenOrientation=unspecified` (Quer/Portrait según Drehung).
 - **Tool `run_command`**: Mistral Function-Calling — das Modell kann Shell-Kommandos auf dem
   Kali-Laptop (192.168.1.160, User goblin030) **als root via SSH+sudo** ausführen
   (`/etc/sudoers.d/goblin030-nopasswd` = NOPASSWD). SSH-Key: `/app/id_kali` (NAS) →

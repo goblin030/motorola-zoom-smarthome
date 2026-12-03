@@ -50,6 +50,8 @@ public class KioskActivity extends Activity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
+        // Token aus /sdcard/kiosk-token.txt an die Seite durchreichen (kein Tippen nötig)
+        webView.addJavascriptInterface(new KioskBridge(), "Kiosk");
 
         setContentView(webView);
         webView.loadUrl(DASHBOARD_URL);
@@ -73,5 +75,21 @@ public class KioskActivity extends Activity {
             wakeLock.release();
         }
         super.onDestroy();
+    }
+
+    // Liefert den Proxy-Token aus /sdcard/kiosk-token.txt an die Webseite (Kiosk.getToken())
+    public class KioskBridge {
+        @android.webkit.JavascriptInterface
+        public String getToken() {
+            try {
+                java.io.BufferedReader r = new java.io.BufferedReader(
+                        new java.io.FileReader("/sdcard/kiosk-token.txt"));
+                String t = r.readLine();
+                r.close();
+                return t == null ? "" : t.trim();
+            } catch (Exception e) {
+                return "";
+            }
+        }
     }
 }

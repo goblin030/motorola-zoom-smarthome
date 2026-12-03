@@ -16,7 +16,8 @@
         <activity
             android:name=".KioskActivity"
             android:launchMode="singleTask"
-            android:screenOrientation="landscape"
+            android:screenOrientation="unspecified"
+            android:windowSoftInputMode="adjustResize"
             android:clearTaskOnLaunch="true"
             android:stateNotNeeded="true">
             <intent-filter>
