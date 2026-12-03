@@ -31,8 +31,9 @@ public class KioskActivity extends Activity {
         wakeLock.acquire();
 
         webView = new WebView(this);
-        webView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        // Achtung: SYSTEM_UI_FLAG_FULLSCREEN deaktiviert windowSoftInputMode=adjustResize
+        // (Tastatur verdeckt sonst die Eingabe) — deshalb nur Nav-Leiste verstecken.
+        webView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_LOW_PROFILE);
 
         WebSettings s = webView.getSettings();
