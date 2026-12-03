@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Lokale Arbeitsnotizen und sensible Daten nicht pushen
+arbeitsordner/
+*.local
+.env
