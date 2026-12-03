@@ -50,6 +50,22 @@ Zurück-Taste im Kiosk geht in der WebView-Historie zurück zum Launcher.
 - **Risiko**: Mit dem Token kann jede Chat-Nachricht beliebige root-Kommandos auf dem Kali
   auslösen. Token nicht weitergeben; Kali-NOPASSWD nur im LAN akzeptabel.
 
+## Grafana-Viewer (2026-12-03)
+
+Grafana 12.3.1 auf dem Kali (192.168.1.160:30000) rendert nicht in der Android-4.2-WebView.
+Deshalb: `grafana.html` (ES5, Auto-Refresh 30 s) auf dem Proxy-Container, Daten serverseitig:
+
+- `GET /api/grafana/dashboards` (Token) → Dashboard-Liste via Grafana-API
+- `GET /api/grafana/dashboard?uid=...` (Token) → Panels; Werte direkt per Prometheus
+  Instant-Query (`http://192.168.1.160:30724/api/v1/query?query=<expr>`, kein Auth nötig)
+  — Grafanas eigenes `/api/ds/query` lieferte in v12 leere Ergebnisse, deshalb Prometheus direkt.
+- Grafana-Zugriff über Service-Account `kiosk-viewer` (Viewer), Token als
+  `/volume1/.grafana-token` (root, 600, ro-gemountet). Token wurde per API erstellt,
+  Passwort/Token nie angezeigt (Pipe only).
+- **401-Fix**: Statische Seiten (GET /, /grafana.html) sind öffentlich — sonst sieht das
+  Tablet keine Token-Eingabemaske. Nur `/api/*`, `/chat`, `/exec` verlangen den Token.
+- Launcher `http://192.168.1.150/kiosk.html` hat jetzt 3 Kacheln: Mistral Agent, Grafana, HA.
+
 ## Hinweise
 
 - Chat-Seite ist reines ES5 (XHR, kein fetch/ES6) — läuft in der Android-4.2-WebView.
