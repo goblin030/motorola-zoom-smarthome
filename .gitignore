@@ -6,3 +6,5 @@ __pycache__/
 arbeitsordner/
 *.local
 .env
+config/kiosk-app/build/
+config/kiosk-app/app-kiosk.apk
