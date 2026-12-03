@@ -39,6 +39,9 @@ Zurück-Taste im Kiosk geht in der WebView-Historie zurück zum Launcher.
 ## Hinweise
 
 - Chat-Seite ist reines ES5 (XHR, kein fetch/ES6) — läuft in der Android-4.2-WebView.
+  **Gelernt (2026-12-03):** Nie eine globale Variable `history` nennen — `window.history`
+  ist nicht überschreibbar, `history.push()` wirft TypeError, bevor das XHR abgeht
+  (Symptom: eigene Nachricht erscheint, Antwort nie). Umbenannt zu `chatLog`.
 - DSM-WebStation (Port 80) serviert nur statische Dateien; PHP-Backend war für .php
   defekt (nginx 500) — deshalb eigener Container statt PHP-Proxy.
 - Achtung: HA-Lovelace (Port 8123) nutzt modernes JS — in der Android-4.2-WebView
