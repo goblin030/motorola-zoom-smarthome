@@ -80,3 +80,9 @@ Deshalb: `grafana.html` (ES5, Auto-Refresh 30 s) auf dem Proxy-Container, Daten 
   defekt (nginx 500) — deshalb eigener Container statt PHP-Proxy.
 - Achtung: HA-Lovelace (Port 8123) nutzt modernes JS — in der Android-4.2-WebView
   wird das Dashboard ggf. nicht rendern. Falls ja: HA-"kiosk"-Modus/alte Themes prüfen.
+
+## v3 (2026-12-03): Sparklines statt Text
+- Proxy holt pro Panel zusätzlich Prometheus-Range-Query (`/api/v1/query_range`, 1h/15s,
+  max 240 Punkte) und liefert `points` im Panel-JSON.
+- `grafana.html` zeichnet pro Panel einen Canvas-Sparkline (ES5-Canvas, geht in Android 4.2).
+- Werte Anzeige gekürzt (nur Wert bei Einzel-Serie, sonst gekürzte Labels).
