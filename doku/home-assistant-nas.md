@@ -33,5 +33,6 @@ Das DSM-Passwort für `sudo` wurde per SSH-Stdin aus einer FIFO geliefert
 
 ## Onboarding
 
-Erstaufruf http://192.168.1.150:8123 → Onboarding-Assistent (Owner-Account anlegen).
-Danach Lovelace-Dashboard unter `/lovelace`.
+**Erledigt 2026-12-03**: Owner-Account angelegt. `/` und `/lovelace` → HTTP 200,
+`/volume1/docker/homeassistant` mit `configuration.yaml` + `home-assistant_v2.db` befüllt.
+Der Kiosk lädt damit sofort das Dashboard.
