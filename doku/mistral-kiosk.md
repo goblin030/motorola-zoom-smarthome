@@ -36,6 +36,20 @@ Xoom (Kiosk-WebView, ES5-Seite)
 `DASHBOARD_URL` = `http://192.168.1.150/kiosk.html` (Launcher mit zwei Kacheln).
 Zurück-Taste im Kiosk geht in der WebView-Historie zurück zum Launcher.
 
+## v2 (2026-12-03): Token-Auth + Tool-Ausführung auf dem Kali-Laptop
+
+- **Auth**: Alle Endpunkte (GET/POST) verlangen `Authorization: Bearer <kiosk-proxy-token>`.
+  Ohne Token → 401. Token liegt als `/volume1/.kiosk-proxy-token` (root, 600, ro-gemountet),
+  im Tresor als `kiosk-proxy-token/otacon` (get-silent). Auf dem Tablet einmalig in der
+  Chat-Seite eingeben (localStorage).
+- **Tool `run_command`**: Mistral Function-Calling — das Modell kann Shell-Kommandos auf dem
+  Kali-Laptop (192.168.1.160, User goblin030) **als root via SSH+sudo** ausführen
+  (`/etc/sudoers.d/goblin030-nopasswd` = NOPASSWD). SSH-Key: `/app/id_kali` (NAS) →
+  authorized_keys auf dem Kali. Direkt testbar via `POST /exec {"command": "..."}`.
+- Container-Image: `python:3.12-alpine` + `apk add openssh-client` (Alpine hat kein ssh!).
+- **Risiko**: Mit dem Token kann jede Chat-Nachricht beliebige root-Kommandos auf dem Kali
+  auslösen. Token nicht weitergeben; Kali-NOPASSWD nur im LAN akzeptabel.
+
 ## Hinweise
 
 - Chat-Seite ist reines ES5 (XHR, kein fetch/ES6) — läuft in der Android-4.2-WebView.
