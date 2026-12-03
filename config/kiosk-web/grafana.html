@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grafana</title>
+<style>
+  html,body { margin:0; background:#0f1115; color:#e8eaed; font-family:Helvetica,Arial,sans-serif; }
+  #head { padding:12px 16px; background:#1a1d24; border-bottom:1px solid #262a33;
+          font-size:19px; font-weight:600; }
+  #head span { color:#fbbc04; }
+  #body { padding:14px; }
+  a.dash { display:block; margin:0 0 14px; padding:20px 22px; border-radius:16px; text-decoration:none;
+           background:#1a1d24; border:1px solid #262a33; box-shadow:0 2px 10px rgba(0,0,0,.45); }
+  a.dash:active { background:#232833; }
+  a.dash .t { color:#f1f3f5; font-size:21px; font-weight:600; }
+  .panel { margin:0 0 14px; padding:16px 18px; background:#1a1d24; border:1px solid #262a33;
+           border-radius:16px; box-shadow:0 2px 8px rgba(0,0,0,.35); }
+  .pt { color:#9aa0a6; font-size:14px; text-transform:uppercase; letter-spacing:.6px; margin-bottom:4px; }
+  .pv { color:#f1f3f5; font-size:26px; font-weight:600; margin:2px 0 8px; }
+  canvas { width:100%; height:90px; display:block; }
+  #err { color:#f28b82; padding:10px; white-space:pre-wrap; font-size:14px; }
+</style>
+</head>
+<body>
+<div id="head">Grafana <span>Dashboards</span></div>
+<div id="body"></div>
+<div id="err"></div>
+<script>
+// ES5 only — Android 4.2 WebView
+var token = '';
+try { if (window.Kiosk && Kiosk.getToken()) token = Kiosk.getToken(); } catch (e) {}
+if (!token) { try { token = window.localStorage.getItem('kiosk-token'); } catch (e) {} }
+var body = document.getElementById('body');
+var err = document.getElementById('err');
+var h = document.getElementById('head');
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function get(path, cb) {
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', path, true);
+  if (token) xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    if (xhr.status === 200) { try { cb(JSON.parse(xhr.responseText)); } catch (e) { err.innerHTML = esc('JSON: ' + e); } }
+    else { err.innerHTML = esc('HTTP ' + xhr.status + ': ' + xhr.responseText.substring(0,200)); }
+  };
+  xhr.send(null);
+}
+function list() {
+  h.innerHTML = 'Grafana <span>Dashboards</span>';
+  body.innerHTML = '';
+  err.innerHTML = '';
+  get('/api/grafana/dashboards', function(items) {
+    for (var i = 0; i < items.length; i++) {
+      (function(d) {
+        var a = document.createElement('a');
+        a.className = 'dash';
+        a.href = '#';
+        a.innerHTML = '<div class="t">' + esc(d.title) + '</div>';
+        a.onclick = function() { show(d.uid, d.title); return false; };
+        body.appendChild(a);
+      })(items[i]);
+    }
+  });
+}
+function drawSpark(cv, pts) {
+  var ctx = cv.getContext('2d');
+  var w = cv.width, hh = cv.height, i;
+  var min = pts[0][1], max = pts[0][1];
+  for (i = 0; i < pts.length; i++) { if (pts[i][1] < min) min = pts[i][1]; if (pts[i][1] > max) max = pts[i][1]; }
+  var span = (max - min) || 1;
+  var grad = ctx.createLinearGradient(0, 0, 0, hh);
+  grad.addColorStop(0, 'rgba(251,188,4,.35)');
+  grad.addColorStop(1, 'rgba(251,188,4,0)');
+  ctx.beginPath();
+  for (i = 0; i < pts.length; i++) {
+    var x = i / (pts.length - 1) * (w - 4) + 2;
+    var y = hh - 4 - ((pts[i][1] - min) / span) * (hh - 8);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#fbbc04'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.lineTo(w - 2, hh); ctx.lineTo(2, hh); ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+}
+function show(uid, title) {
+  h.innerHTML = esc(title);
+  body.innerHTML = 'lädt…';
+  get('/api/grafana/dashboard?uid=' + encodeURIComponent(uid), function(d) {
+    body.innerHTML = '';
+    for (var i = 0; i < d.panels.length; i++) {
+      var p = document.createElement('div');
+      p.className = 'panel';
+      p.innerHTML = '<div class="pt">' + esc(d.panels[i].title) + '</div>' +
+                    '<div class="pv">' + esc(d.panels[i].value || '—') + '</div>';
+      if (d.panels[i].points && d.panels[i].points.length > 1) {
+        var cv = document.createElement('canvas');
+        cv.width = 560; cv.height = 90;
+        p.appendChild(cv);
+        drawSpark(cv, d.panels[i].points);
+      }
+      body.appendChild(p);
+    }
+  });
+}
+list();
+setInterval(function() { if (h.textContent.indexOf('Dashboards') >= 0) list(); }, 30000);
+</script>
+</body>
+</html>

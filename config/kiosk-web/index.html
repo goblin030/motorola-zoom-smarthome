@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mistral Agent</title>
+<style>
+  html,body { margin:0; padding:0; background:#0f1115; color:#e8eaed;
+             font-family:Helvetica,Arial,sans-serif; font-size:17px; height:100%; }
+  #head { padding:12px 16px; background:#1a1d24; border-bottom:1px solid #262a33;
+          font-size:19px; font-weight:600; color:#f1f3f5; }
+  #head span { color:#4f8cff; }
+  #log { padding:14px; height:76%; overflow-y:auto; -webkit-box-sizing:border-box; box-sizing:border-box; }
+  .row { display:-webkit-box; margin:0 0 12px; }
+  .bub { max-width:82%; padding:12px 15px; border-radius:16px; white-space:pre-wrap;
+         font-size:17px; line-height:1.45; box-shadow:0 1px 4px rgba(0,0,0,.35); }
+  .u  { -webkit-box-pack:end; }
+  .u .bub { background:#4f8cff; color:#fff; border-bottom-right-radius:4px; }
+  .a  { -webkit-box-pack:start; }
+  .a .bub { background:#262a33; color:#e8eaed; border-bottom-left-radius:4px; }
+  .t  { -webkit-box-pack:start; }
+  .t .bub { background:#1a1d24; color:#ce93d8; font-size:13px; font-family:monospace;
+            border:1px solid #3a2f4a; border-radius:10px; }
+  .e  { -webkit-box-pack:start; }
+  .e .bub { background:#4a1f1f; color:#f28b82; border-bottom-left-radius:4px; }
+  #bar { display:-webkit-box; padding:10px; background:#1a1d24; border-top:1px solid #262a33;
+         -webkit-box-sizing:border-box; box-sizing:border-box; }
+  #in { -webkit-box-flex:1; font-size:17px; background:#0f1115; color:#e8eaed;
+        border:1px solid #333945; border-radius:12px; padding:12px 14px; outline:none; }
+  #btn { margin-left:10px; padding:0 22px; font-size:17px; font-weight:600; color:#fff;
+         background:#4f8cff; border:none; border-radius:12px; }
+  #btn:active { background:#6ba0ff; }
+  #btn:disabled { background:#2c3a55; color:#8a93a3; }
+</style>
+</head>
+<body>
+<div id="head">Mistral <span>Agent</span></div>
+<div id="log"></div>
+<div id="bar">
+  <input id="in" type="text" placeholder="Befehl oder Frage…" autocomplete="off">
+  <button id="btn">Senden</button>
+</div>
+<script>
+// ES5 only — Android 4.2 WebView. Nie globale Variable "history" nennen (window.history)!
+var chatLog = [];
+var log = document.getElementById('log');
+var input = document.getElementById('in');
+var btn = document.getElementById('btn');
+var token = '';
+try { if (window.Kiosk && Kiosk.getToken()) token = Kiosk.getToken(); } catch (e) {}
+if (!token) { try { token = window.localStorage.getItem('kiosk-token'); } catch (e) {} }
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function add(cls, text) {
+  var row = document.createElement('div');
+  row.className = 'row ' + cls;
+  var bub = document.createElement('div');
+  bub.className = 'bub';
+  bub.innerHTML = esc(text);
+  row.appendChild(bub);
+  log.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+  return bub;
+}
+function send() {
+  if (!token) { add('e', 'Kein Proxy-Token (Kiosk.getToken()/localStorage fehlt).'); return; }
+  var t = input.value.replace(/^\s+|\s+$/g,'');
+  if (!t) return;
+  input.value = '';
+  add('u', t);
+  chatLog.push({role:'user', content:t});
+  btn.disabled = true;
+  var pending = add('a', '…');
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '/chat', true);
+  xhr.setRequestHeader('Content-Type', 'application/json');
+  xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    btn.disabled = false;
+    if (xhr.status === 200) {
+      try {
+        var r = JSON.parse(xhr.responseText);
+        pending.innerHTML = esc(r.reply || '(leer)');
+        if (r.reply) chatLog.push({role:'assistant', content:r.reply});
+        if (r.tool_calls && r.tool_calls.length) {
+          add('t', 'Tool: ' + JSON.stringify(r.tool_calls).substring(0, 400));
+        }
+      } catch (e) { pending.innerHTML = esc('JSON-Fehler: ' + e); }
+    } else {
+      pending.innerHTML = esc('HTTP ' + xhr.status + ': ' + xhr.responseText.substring(0,200));
+    }
+    log.scrollTop = log.scrollHeight;
+    input.focus();
+  };
+  xhr.send(JSON.stringify({messages: chatLog}));
+}
+btn.onclick = send;
+input.onkeydown = function(ev) { if (ev.keyCode === 13) send(); };
+input.focus();
+</script>
+</body>
+</html>

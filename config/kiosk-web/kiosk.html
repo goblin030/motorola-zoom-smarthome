@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiosk</title>
+<style>
+  html,body { margin:0; height:100%; background:#0f1115; font-family:Helvetica,Arial,sans-serif; }
+  #wrap { padding:28px; }
+  h1 { color:#e8eaed; font-size:26px; font-weight:300; margin:8px 4px 24px; letter-spacing:.5px; }
+  h1 b { font-weight:600; color:#4f8cff; }
+  a.card { display:block; margin:0 0 18px; padding:26px 24px; border-radius:16px; text-decoration:none;
+           background:#1a1d24; border:1px solid #262a33;
+           box-shadow:0 2px 10px rgba(0,0,0,.45); }
+  a.card:active { background:#232833; }
+  .t { color:#f1f3f5; font-size:24px; font-weight:600; }
+  .s { color:#9aa0a6; font-size:15px; margin-top:6px; }
+  .dot { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:12px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Smart-Home <b>Kiosk</b></h1>
+  <a class="card" href="http://192.168.1.150:8081/">
+    <span class="t"><span class="dot" style="background:#4f8cff"></span>Mistral Agent</span>
+    <div class="s">Chat mit Tool-Zugriff auf den Kali-Laptop</div>
+  </a>
+  <a class="card" href="http://192.168.1.150:8081/grafana.html">
+    <span class="t"><span class="dot" style="background:#fbbc04"></span>Grafana</span>
+    <div class="s">Dashboards mit Live-Werten und Sparklines</div>
+  </a>
+  <a class="card" href="http://192.168.1.150:8123/lovelace">
+    <span class="t"><span class="dot" style="background:#34a853"></span>Smart-Home</span>
+    <div class="s">Home Assistant Dashboard</div>
+  </a>
+</div>
+</body>
+</html>

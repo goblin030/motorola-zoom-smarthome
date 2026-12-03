@@ -86,3 +86,8 @@ Deshalb: `grafana.html` (ES5, Auto-Refresh 30 s) auf dem Proxy-Container, Daten 
   max 240 Punkte) und liefert `points` im Panel-JSON.
 - `grafana.html` zeichnet pro Panel einen Canvas-Sparkline (ES5-Canvas, geht in Android 4.2).
 - Werte Anzeige gekürzt (nur Wert bei Einzel-Serie, sonst gekürzte Labels).
+
+## v4 (2026-12-03): Redesign
+- Web-Assets liegen versioniert im Repo: `config/kiosk-web/` (kiosk.html, index.html, grafana.html)
+- Dark-Theme (#0f1115), Karten mit Radius/Shadow, Chat-Bubbles, -webkit-box-Layout (Android 4.2),
+  Canvas-Sparklines mit Farbverlauf, größere Touch-Targets
