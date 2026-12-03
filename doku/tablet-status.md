@@ -10,7 +10,9 @@
 - Quelle: archive.org, Item `cyanogenmod-archive`, `10.1/nightly/cm-10.1-20140216-NIGHTLY-everest.zip`
 - **Root: aktiv** (su → uid=0, in CM unter Entwickleroptionen -> Root -> Apps+ADB)
 - Recovery: **TWRP 2.6.3.0** (wingray-Image, MD5 gegen dl.twrp.me verifiziert, via rootjunkysdl.com gespiegelt)
-- GApps: **noch nicht installiert** (gapps-jb-20130813-signed.zip liegt bereit in ~/Downloads/moto-zoom-flash/)
+- GApps: **installiert** (gapps-jb-20130813-signed.zip, kein Play Store)
+- Kiosk-App `com.smarthome.kiosk` installiert, lädt **http://192.168.1.150:8123/lovelace**
+  (Home Assistant auf der DS920+, feste IP wg. fehlendem mDNS unter Android 4.2)
 
 ## ADB-Zugang
 - USB: `adb -s 02884187421fd657 shell` (USB-Debugging muss im CM-Menü erlaubt sein)

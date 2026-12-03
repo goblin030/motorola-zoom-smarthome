@@ -13,9 +13,9 @@ import android.webkit.WebViewClient;
 
 public class KioskActivity extends Activity {
 
-    // Dashboard-URL – z. B. Home Assistant: http://192.168.1.x:8123
+    // Dashboard-URL – Home Assistant auf der DS920+ (feste IP, Android 4.2 kann kein mDNS)
     private static final String DASHBOARD_URL =
-            "http://homeassistant.local:8123/lovelace";
+            "http://192.168.1.150:8123/lovelace";
 
     private WebView webView;
     private PowerManager.WakeLock wakeLock;

@@ -4,8 +4,9 @@ Eigene minimale App (`com.smarthome.kiosk`), gebaut ohne Gradle — nur Android 
 
 ## Was die App macht
 - WebView im Vollbild (keine Status-/Nav-Leiste)
-- Lädt Dashboard-URL (in `KioskActivity.java` -> `DASHBOARD_URL` konfigurieren,
-  z. B. `http://homeassistant.local:8123/lovelace`)
+- Lädt Dashboard-URL (in `KioskActivity.java` -> `DASHBOARD_URL` konfigurieren).
+  Aktuell: `http://192.168.1.150:8123/lovelace` — **feste IP**, da Android 4.2 kein mDNS kann
+  (siehe `doku/home-assistant-nas.md`)
 - JavaScript + LocalStorage an (für Home Assistant nötig)
 - Bildschirm bleibt an (WakeLock + FLAG_KEEP_SCREEN_ON)
 - Startet automatisch nach Boot (BootReceiver, BOOT_COMPLETED)
