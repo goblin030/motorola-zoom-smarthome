@@ -13,9 +13,10 @@ import android.webkit.WebViewClient;
 
 public class KioskActivity extends Activity {
 
-    // Dashboard-URL – Home Assistant auf der DS920+ (feste IP, Android 4.2 kann kein mDNS)
+    // Launcher auf der DS920+ (Port 80): wählt Mistral Chat (8081) oder HA-Dashboard (8123).
+    // Feste IPs, da Android 4.2 kein mDNS kann.
     private static final String DASHBOARD_URL =
-            "http://192.168.1.150:8123/lovelace";
+            "http://192.168.1.150/kiosk.html";
 
     private WebView webView;
     private PowerManager.WakeLock wakeLock;

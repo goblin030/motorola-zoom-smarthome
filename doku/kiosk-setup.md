@@ -4,9 +4,10 @@ Eigene minimale App (`com.smarthome.kiosk`), gebaut ohne Gradle — nur Android 
 
 ## Was die App macht
 - WebView im Vollbild (keine Status-/Nav-Leiste)
-- Lädt Dashboard-URL (in `KioskActivity.java` -> `DASHBOARD_URL` konfigurieren).
-  Aktuell: `http://192.168.1.150:8123/lovelace` — **feste IP**, da Android 4.2 kein mDNS kann
-  (siehe `doku/home-assistant-nas.md`)
+- Lädt Launcher-URL (in `KioskActivity.java` -> `DASHBOARD_URL` konfigurieren).
+  Aktuell: `http://192.168.1.150/kiosk.html` — **feste IP**, da Android 4.2 kein mDNS kann.
+  Von dort: Mistral Chat (`http://192.168.1.150:8081/`, siehe `doku/mistral-kiosk.md`)
+  oder HA-Dashboard (`http://192.168.1.150:8123/lovelace`, siehe `doku/home-assistant-nas.md`)
 - JavaScript + LocalStorage an (für Home Assistant nötig)
 - Bildschirm bleibt an (WakeLock + FLAG_KEEP_SCREEN_ON)
 - Startet automatisch nach Boot (BootReceiver, BOOT_COMPLETED)
