@@ -52,7 +52,18 @@ extern "C" {
     fn eglDestroySurface(display: *mut c_void, surface: *mut c_void) -> u32;
     fn eglDestroyContext(display: *mut c_void, context: *mut c_void) -> u32;
     fn eglGetProcAddress(name: *const u8) -> *const c_void;
+    fn eglGetConfigAttrib(display: *mut c_void, config: *mut c_void, attribute: i32, value: *mut i32) -> u32;
 }
+
+#[link(name = "android")]
+extern "C" {
+    // Kanonischer Android-Weg (Google-NDK-Beispiele): das Fenster-Format an
+    // das EGL-Config-Format anpassen, sonst kommt es auf alten Treibern zu
+    // Format-Mismatch-Stretching (Xoom/Tegra, verifiziert 2026-12-11).
+    fn ANativeWindow_setBuffersGeometry(window: *const c_void, width: i32, height: i32, format: i32) -> i32;
+}
+
+const EGL_NATIVE_VISUAL_ID: i32 = 0x3140;
 
 #[link(name = "dl")]
 extern "C" {
@@ -98,8 +109,12 @@ pub struct Egl {
 
 impl Egl {
     /// Initialisiert Display/Surface/Context (ES2) fuer das native Fenster.
-    /// RGBA8888 zuerst, RGB565 als Fallback (Tegra 2).
-    pub fn new(native_window: *const c_void) -> Result<Self, String> {
+    /// `win_w`/`win_h`: aktuelle Fenstergroesse (NativeWindow::width/height).
+    /// Der Xoom allokiert den Surface-Buffer bei (0,0)-Geometrie mit der
+    /// ROTATIONSLOSEN Breite (hier 800 statt 1280) und der Compositor
+    /// streckt ihn dann horizontal (verifiziert 2026-12-11) — deshalb
+    /// explizite Buffer-Geometrie beim Config-Wechsel.
+    pub fn new(native_window: *const c_void, win_w: i32, win_h: i32) -> Result<Self, String> {
         unsafe {
             let d = eglGetDisplay(std::ptr::null());
             if d.is_null() {
@@ -111,62 +126,94 @@ impl Egl {
                 return Err(format!("eglInitialize fehlgeschlagen (EGL {maj}.{min})"));
             }
 
-            let try_configs: Vec<Vec<i32>> = vec![
-                // RGBA8888, Fenster-Surface, ES2-renderable
-                vec![
-                    EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
-                    EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
-                    EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
-                    EGL_NONE,
-                ],
-                // Fallback RGB565
-                vec![
-                    EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
-                    EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
-                    EGL_RED_SIZE, 5, EGL_GREEN_SIZE, 6, EGL_BLUE_SIZE, 5,
-                    EGL_NONE,
-                ],
+            // 1) RGB888 ohne Alpha — Android-Standard fuer Fenster-Surfaces
+            let cfg_888 = [
+                EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+                EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
+                EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8,
+                EGL_NONE,
+            ];
+            // 2) RGBA8888
+            let cfg_8888 = [
+                EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+                EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
+                EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+                EGL_NONE,
+            ];
+            // 3) RGB565
+            let cfg_565 = [
+                EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+                EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
+                EGL_RED_SIZE, 5, EGL_GREEN_SIZE, 6, EGL_BLUE_SIZE, 5,
+                EGL_NONE,
             ];
 
-            let mut config: *mut c_void = std::ptr::null_mut();
-            let mut chosen = false;
-            for attrs in &try_configs {
-                let mut n = 0i32;
-                if eglChooseConfig(d, attrs.as_ptr(), &mut config, 1, &mut n) != 0 && n >= 1 {
-                    chosen = true;
-                    break;
-                }
-            }
-            if !chosen {
-                return Err("keine passende EGL-Konfiguration (ES2)".into());
-            }
-
             let none = [EGL_NONE];
-            let surface = eglCreateWindowSurface(d, config, native_window, none.as_ptr());
-            if surface.is_null() {
-                return Err("eglCreateWindowSurface fehlgeschlagen".into());
-            }
-
             let ctx_attrs = [EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE];
-            let context = eglCreateContext(d, config, std::ptr::null_mut(), ctx_attrs.as_ptr());
-            if context.is_null() {
-                return Err("eglCreateContext (ES2) fehlgeschlagen".into());
-            }
 
-            if eglMakeCurrent(d, surface, surface, context) == 0 {
-                return Err("eglMakeCurrent fehlgeschlagen".into());
+            for attrs in [&cfg_8888[..], &cfg_888[..], &cfg_565[..]] {
+                let mut config: *mut c_void = std::ptr::null_mut();
+                let mut n = 0i32;
+                if eglChooseConfig(d, attrs.as_ptr(), &mut config, 1, &mut n) == 0 || n < 1 {
+                    continue;
+                }
+                // Config-Format (Android-HAL-Pixelformat) erfragen und das
+                // Fenster explizit auf Fenstergroesse+Format umstellen —
+                // VOR der Surface-Erstellung. Sonst bleibt der Buffer auf
+                // Panel-Groesse (1280x800) und der Compositor spiegelt/
+                // croppt willkuerlich (Xoom, verifiziert 2026-12-11).
+                let mut visual = -1i32;
+                eglGetConfigAttrib(d, config, EGL_NATIVE_VISUAL_ID, &mut visual);
+                let fmt = if visual > 0 { visual } else { 0 };
+                let rc = ANativeWindow_setBuffersGeometry(native_window, win_w, win_h, fmt);
+                if rc != 0 {
+                    return Err(format!("setBuffersGeometry rc={rc} (visual={visual})").into());
+                }
+                let surface = eglCreateWindowSurface(d, config, native_window, none.as_ptr());
+                if surface.is_null() {
+                    continue;
+                }
+                let context = eglCreateContext(d, config, std::ptr::null_mut(), ctx_attrs.as_ptr());
+                if context.is_null() {
+                    eglDestroySurface(d, surface);
+                    return Err("eglCreateContext (ES2) fehlgeschlagen".into());
+                }
+                if eglMakeCurrent(d, surface, surface, context) == 0 {
+                    return Err("eglMakeCurrent fehlgeschlagen".into());
+                }
+                return Ok(Egl {
+                    display: d,
+                    surface,
+                    context,
+                });
             }
-
-            Ok(Egl {
-                display: d,
-                surface,
-                context,
-            })
+            Err("keine funktionsfaehige EGL-Konfiguration (ES2)".into())
         }
     }
 
     pub fn swap(&self) -> bool {
         unsafe { eglSwapBuffers(self.display, self.surface) != 0 }
+    }
+
+    /// Tatsaechliche Surface-Groesse (EGL_WIDTH/EGL_HEIGHT) — kann vom
+    /// Fenster abweichen (Skalierung durch den Compositor/Treiber).
+    pub fn query_size(&self) -> (i32, i32) {
+        unsafe { Self::query_surface(self.display, self.surface) }
+    }
+
+    unsafe fn query_surface(dpy: *mut c_void, surface: *mut c_void) -> (i32, i32) {
+        const EGL_WIDTH: i32 = 0x3055;
+        const EGL_HEIGHT: i32 = 0x3056;
+        extern "C" {
+            fn eglQuerySurface(dpy: *mut c_void, surface: *mut c_void, attribute: i32, value: *mut i32) -> u32;
+        }
+        let mut w = 0i32;
+        let mut h = 0i32;
+        unsafe {
+            eglQuerySurface(dpy, surface, EGL_WIDTH, &mut w);
+            eglQuerySurface(dpy, surface, EGL_HEIGHT, &mut h);
+        }
+        (w, h)
     }
 
     /// Kontext/Surface freigeben (bei TerminateWindow). Kontext bleibt

@@ -65,3 +65,40 @@ adb logcat -s GrafanaView
   Laden) — NativeActivity setzt kein Java-Keep-Screen-On-Flag.
 - App-Icon + Launcher-Integration (eigene Kachel statt WebView-Kiosk).
 - Danach: HA-Client (braucht Long-Lived Token), nativer Launcher, Mistral-Chat.
+
+## Update 2026-12-11 (abends): Rendering-Bug gefunden — egui::Frame
+
+Symptom: Dashboard stark verzerrt („nur fünf Kacheln") — Kartenfüllung
+pro Zeile unterschiedlich zu breit (bis 867/1040 px statt 595 px),
+Spalte 2 als Streifen am rechten Rand, Zeilen 2–4 zusätzlich nach unten
+verschoben; Header und Pixeltests dagegen korrekt.
+
+Bisect-Kette (jeweils verifiziert per Screenshot-Pixelanalyse):
+1. egui-Layout korrekt (Shape-Dump: Karten bei 8..380 / 394..766 pt).
+2. Tessellat-Mesh korrekt (Vertex-Dump: 1328 Vertices, saubere Koordinaten).
+3. Pipeline korrekt: 40 weiße Kalibrierstreifen (rect_filled, 0..780 pt)
+   pixelgenau bei ×1.6 über die GANZE Breite — auch im Panel-Clip, auch
+   mit Rundung. Projection/Shader (u_screen_size in Punkten) unauffällig.
+4. ScrollArea weg, Rounding weg, AA-Feathering weg → Verzerrung BLEIBT.
+5. Karte ohne `egui::Frame` (nur allocate_exact_size + painter.rect_filled)
+   → sofort pixelperfekt. **Auslöser ist egui::Frame** (Mechanismus auf
+   Tegra 2 / GLES 1.00 unklar; Frame intern macht etwas anderes als der
+   direkte Painter-Pfad — Mesh-Inhalt war jeweils korrekt).
+
+**Fix (in src/lib.rs, fn card):** kein egui::Frame. Stattdessen:
+`allocate_exact_size(372 × h)` + `ui.painter().rect_filled(rect, 12, …)`
++ `ui.child_ui(rect.shrink(16), top_down, None)` für Titel/Wert/Sparkline/
+Footer. Höhen: 158 pt mit Sparkline, 96 pt ohne. Verifiziert: Karten bei
+Screen x 13..608 / 630..1226, alle Reihen, Akzentfarben (Werte + Sparklines)
+sichtbar.
+
+Neben-Lessons aus der Bisect-Nacht:
+- Debug-Layer (Order::Debug) wird auf dem Xoom nicht gezeichnet;
+  Kalibrier-Overlays also im Background-Layer NACH den Panels malen
+  (sonst übermalt sie das Header-Panel).
+- `screencap`-Pixelanalyse: exakte Farbe + Bounding-Boxen ist Gold
+  standard;(bucketweise ASCII-Karten mit Toleranz fälschlich Panel-BG
+  (15,17,21) und Karten-BG (26,29,36) in einen Topf geworfen — Toleranz
+  zu groß gewählt). Erst exakte Farben trennen, dann bewerten.
+- egui 0.30: `ctx.tessellate(shapes, ppp)` liefert Vec<ClippedPrimitive>,
+  Shapes sind Vec<ClippedShape> (Shape via `cs.shape`).
