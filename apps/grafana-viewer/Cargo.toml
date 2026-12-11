@@ -1,0 +1,25 @@
+[package]
+name = "grafana-viewer"
+version = "0.1.0"
+edition = "2021"
+# Bewusst auf dem Xoom-Standard gepinnt: MSRV-aware-Resolver waehlt nur Deps,
+# die mit rustc 1.82 bauen (edition2024-Manifests brauchen sonst Cargo >= 1.85).
+rust-version = "1.82"
+
+[lib]
+crate-type = ["cdylib"]
+name = "main" # NativeActivity lädt libmain.so (meta-data android.app.lib_name)
+
+[dependencies]
+# egui direkt — ohne eframe/winit/glutin (dessen EGL-Init am 2011er
+# Tegra-libEGL scheitert: EGL_BAD_DISPLAY, verifiziert 2026-12-11).
+egui = "0.30"
+egui_glow = "0.30"
+glow = "0.16"
+android-activity = { version = "0.6", features = ["native-activity"] }
+ndk = "0.9"
+serde_json = "1"
+
+[profile.release]
+opt-level = 2
+strip = true
