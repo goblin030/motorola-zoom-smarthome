@@ -68,3 +68,16 @@ pub extern "system" fn Java_homelab_rustspike_SpikeActivity_rustSpoke<'local>(
         Err(_) => std::ptr::null_mut(),
     }
 }
+
+// --- API-21-Kompatibilitaet -------------------------------------------------
+// dl_iterate_phdr fehlt in bionic vor Android 5 (API 21); std/Unwinder von
+// Rust 1.82 referenzieren es trotzdem hart (Loader-Fehler auf dem Xoom
+// verifiziert 2026-12-11). Stub: Callback wird nie aufgerufen → Backtraces
+// leer, dlopen laeuft. Rueckgabewert 0 = "keine Bibliotheken durchlaufen".
+#[no_mangle]
+pub extern "C" fn dl_iterate_phdr(
+    _callback: extern "C" fn(*const u8, usize, *mut u8) -> i32,
+    _data: *mut u8,
+) -> i32 {
+    0
+}

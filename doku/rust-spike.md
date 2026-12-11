@@ -43,7 +43,7 @@ export JAVA_HOME="$HOME/toolchains/jdk-11.0.33.1+1/Contents/Home"
 ./build.sh        # → spike.apk
 ```
 
-## Geraetetest (ausstehend — Tablet war per ADB offline)
+## Geraetetest: GRÜN (2026-12-11, per USB-ADB, danach WLAN-ADB)
 
 ```bash
 adb connect <tablet-ip>:5555        # oder USB-Kabel; .166 war refused
@@ -65,6 +65,26 @@ everest-ROMs (XDA) oder Java-Route.
 - NEEDED nur `liblog.so`, `libdl.so`, `libc.so` — alle seit API 17 vorhanden
 - Signatur (v1, debug.keystore) verifiziert
 - Stolperfalle unterwegs: `c_char` ist auf arm32 **u8**, nicht i8 (Logcat-FFI)
+
+## Ergebnis des Geraetetests (2026-12-11)
+
+- **1. Lauf ROT:** Loader-Absturz — `cannot locate symbol "dl_iterate_phdr"`,
+  d. h. Rust-std/Unwinder 1.82 referenzieren `dl_iterate_phdr` hart, das
+  Symbol existiert in bionic erst ab **API 21** (Android 5). Der Xoom-Linker
+  (Android 4.2) meldet hart-undefinierte Symbole beim dlopen.
+- **Fix:** Stub `dl_iterate_phdr` direkt in der App-Lib (Callback nie aufrufen,
+  Rueckgabe 0) → Backtraces leer, Laden ok. **Dieser Stub gehört ab jetzt in
+  jede Rust-App fuer dieses Geraet** (spaeter in eine gemeinsame Lib auslagern).
+- **2. Lauf GRÜN:** App startet, `adb logcat -s RustSpike` zeigt die std-Checks
+  vom Geraet (PID 3455): Thread+mpsc acc=93.749.962.500 (arithmetisch exakt
+  korrekt), clock_gettime 1.797.024.736 s seit Epoch (plausibel für 2026-12),
+  Heap/Vec ok. Kein dlopen-/FATAL-Fehler mehr.
+- Alle übrigen UND-Symbole der .so (clock_gettime, lseek64, dl_unwind_find_exidx,
+  pthread_*, …) wurden vom 4.x-Linker erfolgreich aufgeloest — kein weiteres
+  API-21-Symbol aufgetaucht.
+- **WLAN-ADB wieder aktiv:** `adb tcpip 5555` gesetzt, `192.168.1.166:5555`
+  verbunden und verifiziert (Achtung: geht nach einem Reboot des Tablets wieder
+  verloren, dann einmal per USB reaktivieren).
 
 ## Folgeprojekt (bei Grün)
 
