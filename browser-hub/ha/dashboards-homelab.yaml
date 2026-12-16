@@ -1,0 +1,41 @@
+title: Homelab
+views:
+  - title: Netz & Dienste
+    path: netz
+    icon: mdi:lan
+    cards:
+      - type: iframe
+        url: http://192.168.1.160:30000/d/fritzbox-overview?kiosk
+        aspect_ratio: 75%
+      - type: iframe
+        url: http://192.168.1.160:30000/d/dienste-overview?kiosk
+        aspect_ratio: 75%
+      - type: iframe
+        url: http://192.168.1.160:30000/d/unifi-overview?kiosk
+        aspect_ratio: 75%
+      - type: iframe
+        url: http://192.168.1.160:30000/d/cloudkey-overview?kiosk
+        aspect_ratio: 75%
+  - title: Homelab
+    path: homelab
+    icon: mdi:server
+    cards:
+      - type: iframe
+        url: http://192.168.1.160:30000/d/nas-overview?kiosk
+        aspect_ratio: 75%
+      - type: iframe
+        url: http://192.168.1.160:30000/d/laptop-overview?kiosk
+        aspect_ratio: 75%
+      - type: iframe
+        url: http://192.168.1.160:30000/d/traktor02-overview?kiosk
+        aspect_ratio: 75%
+      - type: iframe
+        url: http://192.168.1.160:30000/d/k8s-overview?kiosk
+        aspect_ratio: 75%
+  - title: TV
+    path: tv
+    icon: mdi:television
+    cards:
+      - type: iframe
+        url: http://192.168.1.160:30000/d/tv-overview?kiosk
+        aspect_ratio: 75%
