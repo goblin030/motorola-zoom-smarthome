@@ -1,0 +1,11 @@
+# Snippet für /volume1/docker/homeassistant/configuration.yaml
+# ACHTUNG Schema HA 2026.12: KEIN globales lovelace.mode mehr (entfernt),
+# Dashboard-Schlüssel heißt 'filename' (nicht 'file') — Stand 2026-12-17.
+
+lovelace:
+  dashboards:
+    lovelace-homelab:
+      mode: yaml
+      title: Homelab
+      icon: mdi:server
+      filename: dashboards/homelab.yaml
