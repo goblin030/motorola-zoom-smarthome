@@ -28,3 +28,8 @@ seinen Rust-Grafana-Viewer, der Rest läuft über Browser).
 - Keychain-Sperre nach Reboot blockt Agent-SSH zu kali/NAS (Eigentümer entsperrt).
 - Grafana-Änderungen: configmap-reload erfasst nur Prometheus-Config; grafana.ini
   braucht Pod-Restart.
+
+## Manifeste (2026-12-17)
+Hub-Deployment + Service: **~/git/k8s-manifests/homelab/** (k8s/-Ordner hier
+abgelöst). hub.html bleibt hier die Inhalt-Quelle; Rollout der ConfigMap:
+`~/git/k8s-manifests/scripts/deploy-hub-cm.sh`.
