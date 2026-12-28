@@ -1,7 +1,7 @@
 #!/bin/sh
 # Spike-APK: Rust-std-Test auf Android 4.2.2 (API 17, Xoom/CM10.1).
 # Aufruf:
-#   export ANDROID_HOME=/usr/local/share/android-commandlinetools
+#   export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 #   export JAVA_HOME=$HOME/toolchains/jdk-11.0.33.1+1/Contents/Home
 #   ./build.sh
 # Voraussetzungen: rustc 1.82.0 (rustup default), NDK r23b im SDK, SDK build-tools 28.0.3.

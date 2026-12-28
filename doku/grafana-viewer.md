@@ -23,7 +23,7 @@ für Sparklines; Worker-Thread refresht alle 30 s, UI 1 s-Takt.
 
 ```bash
 cd apps/grafana-viewer
-export ANDROID_HOME=/usr/local/share/android-commandlinetools
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 export JAVA_HOME="$HOME/toolchains/jdk-11.0.33.1+1/Contents/Home"
 ./build.sh                                  # → grafana-viewer.apk
 adb connect 192.168.1.166:5555               # WLAN-ADB (Reboot des Tablets setzt tcpip zurück!)

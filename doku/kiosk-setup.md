@@ -17,7 +17,7 @@ Eigene minimale App (`com.smarthome.kiosk`), gebaut ohne Gradle — nur Android 
 ```bash
 # Voraussetzungen: JDK 8 (z.B. /tmp/jdk8/Contents/Home), Android SDK commandlinetools
 cd config/kiosk-app
-JAVA_HOME=/tmp/jdk8/Contents/Home ANDROID_HOME=/usr/local/share/android-commandlinetools ./build.sh
+JAVA_HOME=/tmp/jdk8/Contents/Home ANDROID_HOME=/opt/homebrew/share/android-commandlinetools ./build.sh
 # Ergebnis: app-kiosk.apk
 ```
 

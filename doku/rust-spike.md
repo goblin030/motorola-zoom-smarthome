@@ -38,7 +38,7 @@ Ergebnis zusätzlich per `__android_log_print` nach Logcat (Tag `RustSpike`)
 ```bash
 cd apps/rust-spike
 source ~/.cargo/env
-export ANDROID_HOME=/usr/local/share/android-commandlinetools
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 export JAVA_HOME="$HOME/toolchains/jdk-11.0.33.1+1/Contents/Home"
 ./build.sh        # → spike.apk
 ```

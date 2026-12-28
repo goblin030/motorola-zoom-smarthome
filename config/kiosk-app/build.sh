@@ -1,6 +1,6 @@
 #!/bin/sh
 # Baut die Kiosk-APK ohne Gradle (nur SDK nötig).
-# Aufruf: JAVA_HOME=/tmp/jdk17/Contents/Home ANDROID_HOME=/usr/local/lib/android/sdk ./build.sh
+# Aufruf: JAVA_HOME=/tmp/jdk17/Contents/Home ANDROID_HOME=/opt/homebrew/share/android-commandlinetools ./build.sh
 set -e
 cd "$(dirname "$0")"
 

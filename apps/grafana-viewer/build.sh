@@ -1,7 +1,7 @@
 #!/bin/sh
 # Grafana-Viewer-APK — komplett Rust (NativeActivity), kein Java/dex noetig.
 # Aufruf:
-#   export ANDROID_HOME=/usr/local/share/android-commandlinetools
+#   export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 #   ./build.sh   (rustc 1.82.0 als rustup-default, NDK r23b, build-tools 28.0.3)
 set -e
 cd "$(dirname "$0")"
