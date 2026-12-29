@@ -18,6 +18,11 @@
   a.btn:active { background: #3a3a3a; }
   a.btn small { display: block; font-size: .78rem; font-weight: 400; color: #999;
                 margin-top: 3px; }
+  div.btn.menu { cursor: pointer; }
+  .submenu { margin-left: 18px; }
+  .submenu a.btn.sub { padding: 10px 20px; margin: 4px 0; font-size: .95rem;
+                       background: #333; border-radius: 10px; }
+  .submenu a.btn.sub small { font-size: .72rem; }
 </style>
 </head>
 <body>
@@ -26,8 +31,18 @@
 <h2>Hausautomation</h2>
 <a class="btn" href="https://ha.blackholechaos.net">Home Assistant
   <small>Steuern &amp; Überwachen · NAS store-bhc</small></a>
-<a class="btn" href="http://192.168.1.114:9999">Lichtsteuerung QLC+
-  <small>Bühnenlicht · 8 PARs + Moving Head · Mac (.114) muss laufen</small></a>
+<div class="btn menu" onclick="lichtToggle()">Lichtsteuerung QLC+ &#9662;
+  <small>Bühnenlicht · 8 PARs + Moving Head · Ziel wählen</small></div>
+<div id="licht-menu" class="submenu" style="display:none">
+  <a class="btn sub" href="http://192.168.1.114:9999">Zu Hause (LAN)
+    <small>Direkt zum Mac .114 — im Heimnetz</small></a>
+  <a class="btn sub" href="http://100.107.71.71:9999">Unterwegs (Tailscale)
+    <small>Tailscale-IP des Mac — Client im Tailnet nötig</small></a>
+</div>
+<noscript><div class="submenu">
+  <a class="btn sub" href="http://192.168.1.114:9999">Licht: zu Hause (Mac .114:9999)</a>
+  <a class="btn sub" href="http://100.107.71.71:9999">Licht: unterwegs (Tailscale .71:9999)</a>
+</div></noscript>
 
 <h2>Netz &amp; Dienste</h2>
 <a class="btn" href="https://grafana.blackholechaos.net/d/fritzbox-overview?kiosk">FRITZ!Boxen
@@ -76,5 +91,12 @@
   <small>DNS-Verwaltung (Login)</small></a>
 <a class="btn" href="https://prometheus.blackholechaos.net/">Prometheus
   <small>Metriken-Rohdaten</small></a>
+<script>
+function lichtToggle() {
+  var m = document.getElementById('licht-menu');
+  if (m.style.display === 'block') { m.style.display = 'none'; }
+  else { m.style.display = 'block'; }
+}
+</script>
 </body>
 </html>
