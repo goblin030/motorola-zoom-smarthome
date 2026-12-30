@@ -26,6 +26,12 @@
 </style>
 </head>
 <body>
+<script>
+if (window.matchMedia && matchMedia('(max-width: 640px)').matches
+    && !/[?&]desktop/.test(location.search)) {
+  location.replace('/mobile.html');
+}
+</script>
 <h1>Homelab</h1>
 
 <h2>Hausautomation</h2>

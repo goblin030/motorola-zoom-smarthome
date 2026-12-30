@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homelab (Mobil)</title>
+<style>
+  :root { --bg: #101014; --card: #1f1f28; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 12px 32px; font-family: -apple-system, system-ui, sans-serif;
+         background: var(--bg); color: #eee; -webkit-text-size-adjust: 100%; }
+  h1 { font-size: 1.3rem; margin: 8px 0 4px; }
+  h2 { font-size: .8rem; color: #9a9aa5; margin: 20px 0 8px; font-weight: 700;
+       text-transform: uppercase; letter-spacing: .06em; }
+  a.btn { display: block; padding: 16px 18px; margin: 8px 0; border-radius: 14px;
+          background: var(--card); color: #fff; text-decoration: none;
+          font-size: 1.05rem; font-weight: 600; }
+  a.btn:active { background: #333340; }
+  a.btn small { display: block; font-size: .72rem; font-weight: 400; color: #9a9aa5;
+                margin-top: 4px; }
+  div.btn.menu { cursor: pointer; }
+  .submenu { margin-left: 14px; }
+  .submenu a.btn.sub { padding: 13px 18px; margin: 6px 0; font-size: .95rem;
+                       background: #262631; border-radius: 12px; }
+  .submenu a.btn.sub small { font-size: .68rem; }
+  a.switch { display: block; text-align: center; margin: 14px 0 4px; color: #8ab4ff;
+             text-decoration: none; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>Homelab</h1>
+<a class="switch" href="/?desktop=1">Desktop-Ansicht</a>
+
+<h2>Hausautomation</h2>
+<a class="btn" href="https://ha.blackholechaos.net">Home Assistant
+  <small>Steuern &amp; Überwachen · NAS store-bhc</small></a>
+<div class="btn menu" onclick="lichtToggle()">Lichtsteuerung QLC+ &#9662;
+  <small>Bühnenlicht · 8 PARs + Moving Head · Ziel wählen</small></div>
+<div id="licht-menu" class="submenu" style="display:none">
+  <a class="btn sub" href="http://192.168.1.114:9999">Zu Hause (LAN)
+    <small>Direkt zum Mac .114 — im Heimnetz</small></a>
+  <a class="btn sub" href="http://100.107.71.71:9999">Unterwegs (Tailscale)
+    <small>Tailscale-IP des Mac — Client im Tailnet nötig</small></a>
+</div>
+<noscript><div class="submenu">
+  <a class="btn sub" href="http://192.168.1.114:9999">Licht: zu Hause (Mac .114:9999)</a>
+  <a class="btn sub" href="http://100.107.71.71:9999">Licht: unterwegs (Tailscale .71:9999)</a>
+</div></noscript>
+
+<h2>Netz &amp; Dienste</h2>
+<a class="btn" href="https://grafana.blackholechaos.net/d/fritzbox-overview?kiosk">FRITZ!Boxen
+  <small>Gateway 5530 + Repeater 7490</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/d/dienste-overview?kiosk">Dienste &amp; Erreichbarkeit
+  <small>Blackbox-Probes + Cluster</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/d/dns-overview?kiosk">DNS blackholechaos.net
+  <small>AdGuard primär .160 · Secondary .116</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/d/licht-overview?kiosk">Licht-Verfügbarkeit
+  <small>QLC+ Web-UI · Blackbox-Probe 30 s</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/d/backup-overview?kiosk">Backup &amp; Restore
+  <small>kali-Job · Repo-Server NAS :8800 · Restore-Stick</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/d/vpn-overview?kiosk">VPN Tailscale
+  <small>Fernzugriff · kali Subnet-Router · Admin: login.tailscale.com</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/d/unifi-overview?kiosk">UniFi Netzwerk
+  <small>AccessPoints &amp; Switches</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/d/cloudkey-overview?kiosk">Cloud Key
+  <small>Host-Ressourcen + Controller</small></a>
+
+<h2>Homelab-Rechner</h2>
+<a class="btn" href="https://grafana.blackholechaos.net/d/nas-overview?kiosk">NAS store-bhc
+  <small>System + Storage + SMART</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/d/laptop-overview?kiosk">kali-server
+  <small>Laptop 192.168.1.160 · Kali + k3s</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/d/traktor02-overview?kiosk">traktor02
+  <small>EliteBook 6930p · WLAN .116 · k3s-Worker</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/d/k8s-overview?kiosk">Kubernetes-Cluster
+  <small>k3s-Übersicht</small></a>
+
+<h2>Unterhaltung</h2>
+<a class="btn" href="https://grafana.blackholechaos.net/d/tv-overview?kiosk">TV-Geräte
+  <small>AppleTV + LG TV</small></a>
+
+<h2>Doku &amp; Wissen</h2>
+<a class="btn" href="https://wiki.blackholechaos.net/">Homelab-Wiki
+  <small>Asset- &amp; Service-Doku · abends über die Box aktiv</small></a>
+<a class="btn" href="https://kiwix.blackholechaos.net/">Kiwix-Bibliothek
+  <small>Offline-Enzyklopädie</small></a>
+<a class="btn" href="https://wissen.blackholechaos.net/">Wissensportal
+  <small>Offline-Wissensbasis</small></a>
+
+<h2>Alles</h2>
+<a class="btn" href="https://grafana.blackholechaos.net/">Grafana komplett
+  <small>Übersicht &amp; Editor (Login: admin)</small></a>
+<a class="btn" href="https://adguard.blackholechaos.net/">AdGuard DNS
+  <small>DNS-Verwaltung (Login)</small></a>
+<a class="btn" href="https://prometheus.blackholechaos.net/">Prometheus
+  <small>Metriken-Rohdaten</small></a>
+<h2>Alle DNS-Namen (AdGuard)</h2>
+<a class="btn" href="https://hub.blackholechaos.net/">hub.blackholechaos.net
+  <small>Browser-Hub · nginx :443 &rarr; :30010</small></a>
+<a class="btn" href="https://wiki.blackholechaos.net/">wiki.blackholechaos.net
+  <small>Homelab-Wiki &rarr; :30011</small></a>
+<a class="btn" href="https://grafana.blackholechaos.net/">grafana.blackholechaos.net
+  <small>Monitoring &rarr; :30000</small></a>
+<a class="btn" href="https://ha.blackholechaos.net/">ha.blackholechaos.net
+  <small>Home Assistant &rarr; NAS :8123</small></a>
+<a class="btn" href="https://prometheus.blackholechaos.net/">prometheus.blackholechaos.net
+  <small>Metriken &rarr; :30724</small></a>
+<a class="btn" href="https://kiwix.blackholechaos.net/">kiwix.blackholechaos.net
+  <small>Offline-Wikipedia &rarr; :30001</small></a>
+<a class="btn" href="https://wissen.blackholechaos.net/">wissen.blackholechaos.net
+  <small>Wissensportal &rarr; :30003</small></a>
+<a class="btn" href="https://karten.blackholechaos.net/">karten.blackholechaos.net
+  <small>Tileserver &rarr; :30002</small></a>
+<a class="btn" href="https://adguard.blackholechaos.net/">adguard.blackholechaos.net
+  <small>AdGuard UI prim&auml;r &rarr; :30020</small></a>
+<a class="btn" href="https://licht.blackholechaos.net/">licht.blackholechaos.net
+  <small>QLC+ Web-UI &middot; OFFLINE bis Show 12.02.2027</small></a>
+<a class="btn" href="https://nas.blackholechaos.net:5001">nas.blackholechaos.net
+  <small>DSM WebUI &middot; NAS :5001</small></a>
+<a class="btn" href="https://fritz.blackholechaos.net/">fritz.blackholechaos.net
+  <small>FRITZ!Box 5530 &middot; Gateway</small></a>
+<a class="btn" href="https://fritz-repeater.blackholechaos.net/">fritz-repeater.blackholechaos.net
+  <small>FRITZ!Box 7490 &middot; Mesh-Repeater</small></a>
+<a class="btn" href="https://cloudkey.blackholechaos.net/">cloudkey.blackholechaos.net
+  <small>UniFi OS &middot; Cloud Key G2+</small></a>
+<a class="btn" href="http://therme.blackholechaos.net/">therme.blackholechaos.net
+  <small>WOLF ISM7i &middot; Heizung</small></a>
+<a class="btn" href="https://portainer.blackholechaos.net:9443">portainer.blackholechaos.net
+  <small>Portainer CE &middot; NAS :9443</small></a>
+<a class="btn" href="https://vaultwarden.blackholechaos.net:8444">vaultwarden.blackholechaos.net
+  <small>Vaultwarden &middot; NAS :8444</small></a>
+<a class="btn" href="http://backup-repo.blackholechaos.net:8800/">backup-repo.blackholechaos.net
+  <small>Restore-Repo &middot; NAS :8800 (HTTP)</small></a>
+<a class="btn" href="http://kiosk.blackholechaos.net:8081/">kiosk.blackholechaos.net
+  <small>Kiosk-Proxy &middot; NAS :8081</small></a>
+<a class="btn" href="http://adguard2.blackholechaos.net:30021/">adguard2.blackholechaos.net
+  <small>AdGuard UI secondary &middot; traktor02 :30021</small></a>
+<a class="btn" href="ssh://goblin030@kali.blackholechaos.net">kali.blackholechaos.net
+  <small>SSH-Alias &middot; kali-server (Terminal)</small></a>
+<a class="btn" href="ssh://goblin030@traktor02.blackholechaos.net">traktor02.blackholechaos.net
+  <small>SSH-Alias &middot; EliteBook (Terminal)</small></a>
+
+<script>
+function lichtToggle() {
+  var m = document.getElementById('licht-menu');
+  if (m.style.display === 'block') { m.style.display = 'none'; }
+  else { m.style.display = 'block'; }
+}
+</script>
+</body>
+</html>
